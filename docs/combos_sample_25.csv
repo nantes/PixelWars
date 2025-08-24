@@ -1,0 +1,26 @@
+ID,PiecesUsed,LayoutCode,StateName,Modules,HP,Speed,TurnRate,ROF,Damage,Spread,Cooldowns,Rarity,Notes
+GC-01,"I3,T1",..I..|..I..|..I..|..I..|..T..,Glass Cannon A,"Weapons:Laser1,Multi;Sensors:Radar",70,1.20,0.85,1.40,1.10,0.10,Dash:3s,Raro,Centro adelantado
+GC-02,"I3,S1",I....|I....|I....|I....|...S.,Glass Cannon B,"Weapons:Laser1,Spread;Mobility:Dash",65,1.25,0.80,1.45,1.05,0.25,Dash:2.8s,Raro,Spread lateral por S
+GC-03,"I2,L1,J1",..I..|..I..|.LJ..|.....|.....,Glass Cannon C,Weapons:MultiSide;Mobility:Dash,72,1.18,0.90,1.35,1.10,0.05,Dash:3s,Raro,L/J proporcionan multishot
+GC-04,"I3,T1,S1",..I..|..I..|..I..|..T..|S....,Glass Cannon D,"Weapons:Laser1,Spread;Sensors:Radar",68,1.22,0.82,1.42,1.08,0.20,-,Raro,Radar por T
+GC-05,I4,.I...|.I...|.I...|.I...|.....,Glass Cannon E,"Weapons:Laser1,LaserBoost",60,1.28,0.78,1.55,1.00,0.00,-,Raro,Elongación alta
+FT-01,"O3,T1",OO...|OO...|..T..|.....|.....,Fortress A,"Defense:BubbleShield,DR;Sensors:Radar",140,0.85,0.80,0.80,0.90,0.00,Shield:10s,Épico,Compacidad alta
+FT-02,"O3,S1",OO...|OO...|S....|.....|.....,Fortress B,Defense:BubbleShield;Weapons:Mines,145,0.82,0.78,0.75,0.95,0.10,Shield:10s,Épico,Minas por S
+FT-03,"O2,L1,J1",OO...|OO...|.LJ..|.....|.....,Fortress C,Defense:DR;Weapons:MultiSide,135,0.88,0.76,0.85,0.95,0.05,-,Raro,Multishot lateral
+FT-04,"O3,Z1",OO...|OO...|...Z.|.....|.....,Fortress D,Defense:BubbleShield;Weapons:Spread,150,0.80,0.75,0.78,0.92,0.18,Shield:10s,Épico,Spread por Z
+FT-05,O4,OO...|OO...|.OO..|.OO..|.....,Fortress E,"Defense:BubbleShield,Regen,DR",170,0.78,0.70,0.70,0.90,0.00,Shield:9s,Legendario,Ultra compacidad
+SN-01,"I3,T2",..I..|..I..|..I..|.T.T.|.....,Sniper A,"Weapons:Laser1;Sensors:Radar,Autotrack",90,1.05,0.90,1.30,1.20,0.00,-,Épico,Autotrack por T+simetría
+SN-02,I3,..I..|..I..|..I..|..I..|.....,Sniper B,Weapons:Laser1,80,1.10,0.92,1.35,1.15,0.00,-,Raro,I dominante
+SN-03,"I2,S1,Z1",..I..|..I..|.S.Z.|.....|.....,Sniper C,"Weapons:Laser1,Spread",85,1.08,0.88,1.30,1.12,0.15,-,Raro,Spread por S/Z
+SN-04,"I3,J1",..I..|..I..|..I..|..J..|.....,Sniper D,"Weapons:Laser1,MultiSide",88,1.06,0.86,1.32,1.14,0.05,-,Raro,Lateral por J
+SN-05,"I4,T1",..I..|..I..|..I..|..I..|..T..,Sniper E,"Weapons:Laser1,LaserBoost;Sensors:Radar",92,1.04,0.84,1.38,1.18,0.00,-,Épico,Boost + Radar
+SW-01,"S2,Z1,L1",S.S..|..Z..|.L...|.....|.....,Swarm A,"Weapons:Spread,Mines,MultiSide",90,1.10,0.95,1.10,1.00,0.35,Dash:3s,Épico,Wingspan alto
+SW-02,"S2,Z2",S.S..|.Z.Z.|.....|.....|.....,Swarm B,"Weapons:Spread,Mines",95,1.08,0.92,1.12,1.00,0.40,-,Épico,Spread fuerte
+SW-03,"S1,Z1,T1",S....|..Z..|..T..|.....|.....,Swarm C,"Weapons:Spread,Mines;Sensors:Radar",88,1.12,0.94,1.08,0.98,0.28,-,Raro,Radar por T
+SW-04,"S2,J1",S.S..|..J..|.....|.....|.....,Swarm D,"Weapons:Spread,MultiSide",86,1.15,0.96,1.10,0.98,0.30,-,Raro,Lateral por J
+SW-05,S3,S.S.S|.....|.....|.....|.....,Swarm E,Weapons:Spread++,84,1.16,0.98,1.05,0.96,0.45,-,Épico,Spread máximo
+TD-01,"O2,I1",OO...|OO...|..I..|.....|.....,Tanky Dash A,Defense:DR;Mobility:Dash;Weapons:Laser1,120,0.95,0.82,1.05,1.05,0.05,Dash:3.2s,Épico,Balanceado
+TD-02,"O2,L1,J1",OO...|OO...|.LJ..|.....|.....,Tanky Dash B,Defense:DR;Mobility:Dash;Weapons:MultiSide,130,0.92,0.80,1.00,1.00,0.08,Dash:3s,Épico,L/J lateral
+TD-03,"O2,S1",OO...|OO...|S....|.....|.....,Tanky Dash C,Defense:DR;Mobility:Dash;Weapons:Spread,125,0.96,0.82,1.02,1.00,0.22,Dash:3s,Épico,Spread suave
+TD-04,"O2,T1",OO...|OO...|..T..|.....|.....,Tanky Dash D,Defense:DR;Mobility:Dash;Sensors:Radar,128,0.94,0.82,1.02,0.98,0.00,Dash:3s,Épico,Radar por T
+TD-05,"O2,I1,T1",OO...|OO...|..I..|..T..|.....,Tanky Dash E,Defense:DR;Mobility:Dash;Weapons:Laser1;Sensors:Radar,132,0.93,0.80,1.08,1.06,0.00,Dash:3s,Legendario,Sinergia alta
