@@ -4,17 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch ./src/api/app.js",
+    "dev": "npx tsx watch ./src/api/app.ts",
     "build": "tsc",
     "start": "node ./dist/api/app.js",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "npx vitest run",
+    "test:watch": "npx vitest",
+    "test:integration": "npx tsx run-integration.mjs"
   },
   "dependencies": {
     "fastify": "^4.27.0"
   },
   "devDependencies": {
+    "@prisma/client": "^6.14.0",
     "@types/node": "^20.11.30",
+    "@vitest/coverage-v8": "^1.6.1",
+    "prisma": "^6.14.0",
+    "tsx": "^4.20.5",
     "typescript": "^5.4.5",
     "vitest": "^1.6.0"
   }

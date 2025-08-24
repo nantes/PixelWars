@@ -1,47 +1,154 @@
 // src/api/app.ts
 import Fastify from 'fastify';
+import { PrismaClient } from '@prisma/client';
 import { parseLayout, deriveBuildState } from '../derive/state.js';
+import { simulateMatch } from '../services/match.js';
+import { calculateElo } from '../services/elo.js';
 
 const app = Fastify({ logger: true });
+const prisma = new PrismaClient();
 
 app.get('/health', async () => ({ ok: true }));
 
 app.post('/derive', async (req, reply) => {
   const body = req.body as any;
-  const width = body?.width ?? 5;
-  const height = body?.height ?? 5;
-  const code = body?.code;
-  if (!code) return reply.status(400).send({ error: 'Missing code' });
+  const { width = 5, height = 5, code } = body;
+
+  if (!code) {
+    return reply.status(400).send({ error: 'Missing layout code' });
+  }
+
   try {
-    const layout = parseLayout({width, height, code});
+    const layout = parseLayout({ width, height, code });
     const state = deriveBuildState(layout);
-    return { state };
-  } catch (e:any) {
+    return state;
+  } catch (e: any) {
     return reply.status(400).send({ error: e.message });
   }
 });
 
 app.post('/match/simulate', async (req, reply) => {
   const body = req.body as any;
-  const { A, B } = body || {};
+  const { A, B, seed } = body || {};
   if (!A?.code || !B?.code) return reply.status(400).send({ error: 'Missing A/B layouts' });
-  const width = A.width ?? 5, height = A.height ?? 5;
-  const LA = parseLayout({width, height, code: A.code});
-  const LB = parseLayout({width, height, code: B.code});
-  const SA = deriveBuildState(LA);
-  const SB = deriveBuildState(LB);
-  const result = headlessBattle(SA, SB);
-  return { A: SA, B: SB, result };
+  if (!seed) return reply.status(400).send({ error: 'Missing seed' });
+
+  try {
+    const width = A.width ?? 5, height = A.height ?? 5;
+    const layoutA = parseLayout({width, height, code: A.code});
+    const layoutB = parseLayout({width, height, code: B.code});
+    const stateA = deriveBuildState(layoutA);
+    const stateB = deriveBuildState(layoutB);
+
+    const result = simulateMatch(stateA, stateB, seed);
+    return { stateA, stateB, result };
+  } catch (e:any) {
+    return reply.status(400).send({ error: e.message });
+  }
 });
 
-export function headlessBattle(A:any, B:any) {
-  // Minimalistic deterministic battle: score = hp*0.6 + speed*20 + rof*25 + damage*30 + (defense mods)*10 + (weapons mods)*5
-  const scoreA = A.stats.hp*0.6 + A.stats.speed*20 + A.stats.rof*25 + A.stats.damage*30 + A.modules.defense.length*10 + A.modules.weapons.length*5;
-  const scoreB = B.stats.hp*0.6 + B.stats.speed*20 + B.stats.rof*25 + B.stats.damage*30 + B.modules.defense.length*10 + B.modules.weapons.length*5;
-  const winner = scoreA===scoreB ? 'draw' : (scoreA>scoreB ? 'A':'B');
-  const log = { scoreA, scoreB, winner, timestamp: new Date().toISOString() };
-  return log;
-}
+app.post('/layout', async (req, reply) => {
+  const body = req.body as any;
+  const { deviceId, width = 5, height = 5, code } = body;
+
+  if (!deviceId || !code) {
+    return reply.status(400).send({ error: 'Missing deviceId or layout code' });
+  }
+
+  try {
+    const user = await prisma.user.upsert({
+      where: { deviceId },
+      update: {},
+      create: { deviceId },
+    });
+
+    const layout = parseLayout({ width, height, code });
+    const state = deriveBuildState(layout);
+
+    const savedLayout = await prisma.shipLayout.create({
+      data: {
+        userId: user.id,
+        width,
+        height,
+        code,
+        stateJson: JSON.stringify(state),
+      },
+    });
+
+    return savedLayout;
+  } catch (e: any) {
+    app.log.error(e);
+    return reply.status(500).send({ error: 'Failed to save layout' });
+  }
+});
+
+app.post('/match/record', async (req, reply) => {
+  const body = req.body as any;
+  const { aLayoutId, bLayoutId, winner, scoreA, scoreB, seed } = body;
+
+  if (!aLayoutId || !bLayoutId || !winner || !seed) {
+    return reply.status(400).send({ error: 'Missing required match data' });
+  }
+
+  try {
+    const layoutA = await prisma.shipLayout.findUnique({ where: { id: aLayoutId }, include: { user: { include: { ranks: true } } } });
+    const layoutB = await prisma.shipLayout.findUnique({ where: { id: bLayoutId }, include: { user: { include: { ranks: true } } } });
+
+    if (!layoutA || !layoutB) {
+      return reply.status(404).send({ error: 'One or both layouts not found' });
+    }
+
+    const rankA = layoutA.user.ranks[0] ?? { league: 'Bronce', elo: 1000 };
+    const rankB = layoutB.user.ranks[0] ?? { league: 'Bronce', elo: 1000 };
+
+    const { newEloA, newEloB } = calculateElo(
+        { elo: rankA.elo, league: rankA.league as any },
+        { elo: rankB.elo, league: rankB.league as any },
+        winner
+    );
+
+    await prisma.$transaction([
+      prisma.leagueRank.upsert({
+        where: { userId: layoutA.userId },
+        update: { elo: newEloA },
+        create: { userId: layoutA.userId, elo: newEloA, league: 'Bronce' }
+      }),
+      prisma.leagueRank.upsert({
+        where: { userId: layoutB.userId },
+        update: { elo: newEloB },
+        create: { userId: layoutB.userId, elo: newEloB, league: 'Bronce' }
+      }),
+      prisma.match.create({
+        data: { aLayoutId, bLayoutId, winner, scoreA, scoreB, seed }
+      })
+    ]);
+
+    return { success: true, newEloA, newEloB };
+
+  } catch (e: any) {
+    app.log.error(e);
+    return reply.status(500).send({ error: 'Failed to record match' });
+  }
+});
+
+app.get('/leaderboard', async (req, reply) => {
+  const query = req.query as any;
+  const league = query.league ?? 'Bronce';
+  const take = Math.min(Number(query.take ?? 100), 200);
+
+  try {
+    const leaderboard = await prisma.leagueRank.findMany({
+      where: { league },
+      orderBy: { elo: 'desc' },
+      take,
+      include: { user: { select: { deviceId: true } } }
+    });
+    return leaderboard;
+  } catch (e: any) {
+    app.log.error(e);
+    return reply.status(500).send({ error: 'Failed to fetch leaderboard' });
+  }
+});
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen({ port: process.env.PORT ? Number(process.env.PORT) : 3000, host: '0.0.0.0' })
