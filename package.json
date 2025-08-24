@@ -1,0 +1,14 @@
+{
+  "name": "pixel-wars-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "cd server && npm install",
+    "docs": "npx tsx ./tools/generate_combos.ts"
+  },
+  "devDependencies": {
+    "md-to-pdf": "^5.2.4",
+    "seedrandom": "^3.0.5",
+    "tsx": "^4.20.5"
+  }
+}
