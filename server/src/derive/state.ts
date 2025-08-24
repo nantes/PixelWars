@@ -100,17 +100,34 @@ export function computeMetrics(layout: Cell[][]): Metrics {
     if (c!=='.') { counts[c]++; total++; }
   }
   // symmetry
-  let hMatch=0, vMatch=0, cells=0;
-  for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
-    const a = layout[y][x];
-    const b = layout[y][W-1-x];
-    const c = layout[H-1-y][x];
-    if (a!=='.' || b!=='.') { cells++; if (a===b) hMatch++; }
-    if (a!=='.' || c!=='.') { /* separate count not needed */ }
-    if (a===c) vMatch++;
+  let hMatch = 0, vMatch = 0;
+  let hCells = 0, vCells = 0;
+
+  // Horizontal symmetry (comparing left and right halves)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < Math.floor(W / 2); x++) {
+      const a = layout[y][x];
+      const b = layout[y][W - 1 - x];
+      if (a !== '.' || b !== '.') {
+        hCells++;
+        if (a === b) hMatch++;
+      }
+    }
   }
-  const symmetryH = cells? hMatch/cells : 0;
-  const symmetryV = (H*W)? vMatch/(H*W) : 0;
+  const symmetryH = hCells > 0 ? hMatch / hCells : 1;
+
+  // Vertical symmetry (comparing top and bottom halves)
+  for (let x = 0; x < W; x++) {
+    for (let y = 0; y < Math.floor(H / 2); y++) {
+      const a = layout[y][x];
+      const c = layout[H - 1 - y][x];
+      if (a !== '.' || c !== '.') {
+        vCells++;
+        if (a === c) vMatch++;
+      }
+    }
+  }
+  const symmetryV = vCells > 0 ? vMatch / vCells : 1;
 
   // center of mass
   let sx=0, sy=0;
@@ -169,10 +186,10 @@ export function deriveBuildState(layout: Cell[][]): BuildState {
 
   // Score & rarity
   let score = 0;
-  score += (mods.weapons.length*10) + (mods.defense.length*8) + (mods.mobility.length*7) + (mods.sensors.length*6);
+  score += (mods.weapons.length*15) + (mods.defense.length*12) + (mods.mobility.length*10) + (mods.sensors.length*8);
   score += Math.max(0, (m.compacity-0.5))*20;
   score += Math.max(0, (m.symmetryH-0.5))*10 + Math.max(0,(m.symmetryV-0.5))*10;
-  score += (m.counts.I>=3 ? 5:0) + (m.counts.O>=3 ? 5:0) + (m.counts.T>=2 ? 5:0);
+  score += (m.counts.I>=3 ? 10:0) + (m.counts.O>=3 ? 10:0) + (m.counts.T>=2 ? 8:0);
   const rarity = score>=80?'Legendario': score>=55?'Épico': score>=30?'Raro': 'Común';
 
   return {
