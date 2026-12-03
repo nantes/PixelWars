@@ -2,6 +2,7 @@
 import Fastify from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { parseLayout, deriveBuildState } from '../derive/state.js';
+import { assembleGrid, computeHullPhysics, PlacedPiece } from '../derive/hull.js';
 import { simulateMatch } from '../services/match.js';
 import { calculateElo } from '../services/elo.js';
 
@@ -9,6 +10,23 @@ const app = Fastify({ logger: true });
 const prisma = new PrismaClient();
 
 app.get('/health', async () => ({ ok: true }));
+
+app.post('/hull/inspect', async (req, reply) => {
+  const body = req.body as any;
+  const { width = 6, height = 6, pieces, pcLimit = 24, core } = body || {};
+  if (!Array.isArray(pieces) || pieces.length === 0) {
+    return reply.status(400).send({ error: 'Missing pieces array' });
+  }
+  try {
+    const grid = assembleGrid(width, height, pieces as PlacedPiece[], pcLimit);
+    const corePos = core ?? { x: Math.floor(width / 2), y: Math.floor(height / 2) };
+    const physics = computeHullPhysics(grid, corePos);
+    const state = deriveBuildState(grid);
+    return { grid, physics, state };
+  } catch (e: any) {
+    return reply.status(400).send({ error: e.message });
+  }
+});
 
 app.post('/derive', async (req, reply) => {
   const body = req.body as any;

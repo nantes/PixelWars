@@ -13,9 +13,8 @@ Pixel Wars es un arcade competitivo 1v1, rápido, móvil y 2D con estética pixe
 Jugadores de mobile que disfrutan experimentación, creatividad y competición corta. Sesiones 3–10 minutos, partidas de 40–60 segundos.
 
 ## 4. Plataformas y Motor
-- Android (MVP), iOS (Fase 2).
-- Motor recomendado: **Godot 4.x** (GDScript). Alternativa viable: Unity 2022 LTS (C#) si el equipo la domina.
-- Backend: Node.js + Fastify/NestJS + Prisma + SQLite (MVP).
+- Web desktop / navegador (HTML5 Canvas + TypeScript + Vite) para ejecución y pruebas locales; mobile contemplado a futuro.
+- Backend y motor determinista: Node.js + TypeScript + Fastify + Prisma + SQLite.
 
 ## 5. Loop Principal
 1) Construir nave (editor de tetrominós con límite de Puntos de Construcción — PC).
@@ -99,6 +98,5 @@ Una arena retro colorida en MVP; a futuro variantes con hazards ligeros (asteroi
 - Puedo construir nave con límite de PC y ver Build State coherente.
 - Partida auto 1v1 con impactos, fragmentos, HUD claro, minimapa/flecha.
 - Sistema de ligas con límites anti-exploit.
-- `manual_pixel_wars.pdf` (200 combinaciones) + fuente `.md` + `combos.csv` generados.
-- Tests (85%+ unit) pasando en CI.
-- Se entregan APK debug y release.
+- `combos.csv` generado de forma determinista por semilla.
+- Tests unitarios e integración pasando localmente.

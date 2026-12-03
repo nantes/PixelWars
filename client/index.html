@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Wars — Tetromino Ship Hangar</title>
+    <style>
+      body { margin: 0; background: #0f141d; color: #e2e8f0; font-family: monospace; display: flex; gap: 24px; padding: 24px; }
+      canvas { border: 2px solid #334155; background: #090d14; image-rendering: pixelated; }
+      .panel { max-width: 360px; }
+      button { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 6px 10px; margin: 3px; cursor: pointer; font-family: monospace; }
+      button.active { border-color: #38bdf8; color: #38bdf8; }
+      pre { background: #1e293b; padding: 10px; border-radius: 4px; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <canvas id="hangar" width="384" height="384"></canvas>
+    <div class="panel">
+      <h2>PIXEL WARS HANGAR</h2>
+      <div id="palette"></div>
+      <div style="margin-top: 8px;">
+        <button id="rotate-btn">Rotate (R)</button>
+        <button id="clear-btn">Clear</button>
+      </div>
+      <pre id="stats-out">Click the grid to snap tetromino blocks onto the hull.</pre>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
